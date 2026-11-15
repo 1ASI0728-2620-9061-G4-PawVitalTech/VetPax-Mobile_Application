@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+export '../profile/profile_tab.dart' show ProfileTab;
 import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
@@ -514,6 +515,7 @@ class _AdherenceTabState extends State<AdherenceTab> {
       ]);
     }), onRefresh: _reload);
 }
+<<<<<<< HEAD
 
 class ProfileTab extends StatefulWidget {
   const ProfileTab({super.key});
@@ -546,3 +548,5 @@ class _ProfileTabState extends State<ProfileTab> {
       ]);
     }), onRefresh: _reload);
 }
+=======
+>>>>>>> origin/feature/profile
