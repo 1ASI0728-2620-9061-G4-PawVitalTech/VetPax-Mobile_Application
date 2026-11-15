@@ -7,8 +7,8 @@ import 'package:vetpax_frontend/features/appointments/data/datasources/appointme
 import 'package:vetpax_frontend/features/appointments/data/repositories/appointments_repository_impl.dart';
 import 'package:vetpax_frontend/features/appointments/domain/entities/appointment.dart';
 import 'package:vetpax_frontend/features/appointments/domain/usecases/get_my_appointments.dart';
-import 'support/memory_key_value_store.dart';
-import 'support/test_support.dart';
+import 'memory_key_value_store.dart';
+import 'test_support.dart';
 
 Map<String, dynamic> _appt(String id, {String date = '2026-11-12', String start = '10:30:00', String end = '11:00:00', String status = 'Pending'}) => {
       'appointmentId': id, 'ownerId': 'o1', 'petId': 'p1', 'clinicId': 'c1', 'veterinarianId': 'v1',
