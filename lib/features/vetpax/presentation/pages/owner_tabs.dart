@@ -4,6 +4,7 @@ export '../profile/profile_tab.dart' show ProfileTab;
 export '../pets/pets_tab.dart' show PetsTab;
 import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
+import 'package:vetpax_frontend/features/vetpax/domain/medication_plan_rules.dart';
 
 final VetPaxRepository _repo = injector<VetPaxRepository>();
 const _blue = Color(0xFF2563EB);
@@ -1078,6 +1079,7 @@ class _ClinicsTabState extends State<ClinicsTab> {
       );
 
       if (ok == true) {
+        await _repo.linkPetToClinic(petId, clinicId);
         final appointment = await _repo.bookAppointment(
           petId: petId,
           clinicId: clinicId,
@@ -1302,7 +1304,8 @@ class _PetTreatmentsState extends State<_PetTreatments> {
       });
 
   Future<(List<Map<String, dynamic>>, Map<String, dynamic>?)> _load() async {
-    final med = await _repo.medicationPlans(widget.petId);
+    final medicationPlans = await _repo.medicationPlans(widget.petId);
+    final med = medicationPlans.where(isMedicationPlanActive).toList();
     final food = await _repo.activeFeedingPlan(widget.petId);
     return (med, food);
   }
@@ -1484,7 +1487,7 @@ class _PetTreatmentsState extends State<_PetTreatments> {
   Widget _reminders(
     bool enabled,
     String message,
-    ValueChanged<bool> onChanged,
+    ValueChanged<bool>? onChanged,
   ) =>
       Container(
         padding: const EdgeInsets.all(16),
@@ -1540,7 +1543,7 @@ class _PetTreatmentsState extends State<_PetTreatments> {
             plans.isNotEmpty &&
                 plans.every((p) => p['remindersEnabled'] == true),
             'Te avisaremos cuando sea momento de administrar cada dosis.',
-            (value) async {
+            plans.isEmpty ? null : (value) async {
               try {
                 await Future.wait(
                   plans.map(
@@ -1665,9 +1668,7 @@ class _PetTreatmentsState extends State<_PetTreatments> {
           _reminders(
             food?['remindersEnabled'] == true,
             'Te avisaremos cuando sea momento de servir cada porción.',
-            (value) async {
-              if (food == null) return;
-
+            food == null ? null : (value) async {
               try {
                 await _repo.setFeedingReminders(
                   _s(food['planId']),

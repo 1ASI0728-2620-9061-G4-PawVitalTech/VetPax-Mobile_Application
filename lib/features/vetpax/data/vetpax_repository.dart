@@ -24,6 +24,9 @@ class VetPaxRepository {
   }
   Future<List<Map<String, dynamic>>> veterinarians(String clinicId) async =>
       list(await api.get('/clinics/$clinicId/veterinarians'));
+  Future<void> linkPetToClinic(String petId, String clinicId) async {
+    await api.put('/pets/$petId/clinics/$clinicId');
+  }
   Future<Map<String, dynamic>> availability({required String clinicId,
     required String veterinarianId, required String date}) async =>
       object(await api.get('/appointments/availability', query: {
