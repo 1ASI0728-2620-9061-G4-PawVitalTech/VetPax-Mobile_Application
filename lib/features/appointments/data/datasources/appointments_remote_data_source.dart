@@ -6,6 +6,7 @@ import '../../domain/entities/appointment.dart';
 ///  - GET   /appointments/availability?clinicId&veterinarianId&date
 ///  - GET   /appointments/{id}
 ///  - PATCH /appointments/{id}  { operation: "cancel" | "reschedule", date?, startTime? }
+///  - GET   /me/appointments                  -> [AppointmentResponse]
 ///  - GET   /pets                              -> [ { petId, name, species, ... } ]
 class AppointmentsRemoteDataSource {
   final ApiClient api;
@@ -55,6 +56,16 @@ class AppointmentsRemoteDataSource {
       'reason': reason,
     });
     return Appointment.fromJson(_object(data));
+  }
+
+  Future<void> linkPetToClinic(String petId, String clinicId) async {
+    await api.put('/pets/$petId/clinics/$clinicId');
+  }
+
+  Future<List<Appointment>> fetchMyAppointments() async {
+    final data = await api.get('/me/appointments');
+    if (data is! List) throw StateError('Respuesta de citas inesperada.');
+    return data.map((item) => Appointment.fromJson(_object(item))).toList();
   }
 
   Future<Appointment> fetch(String id) async =>

@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:vetpax_frontend/core/di/injector.dart';
+import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 import 'package:vetpax_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
 import 'profile_identity.dart';
@@ -83,6 +84,7 @@ class _ProfileTabState extends State<ProfileTab> {
       // Capturar el navegador principal antes del await: las pestañas usan
       // su propio navegador interno, que no conoce las rutas de la app.
       final rootNavigator = Navigator.of(context, rootNavigator: true);
+      injector<RealtimeService>().stop();
       await injector<AuthRepository>().logout();
       if (!mounted) return;
       rootNavigator.pushNamedAndRemoveUntil('/login', (route) => false);

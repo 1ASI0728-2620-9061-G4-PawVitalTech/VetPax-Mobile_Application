@@ -20,4 +20,11 @@ const String KEYCLOAK_CLIENT_ID = String.fromEnvironment(
 const String KEYCLOAK_REDIRECT_URI = String.fromEnvironment(
   'VETPAX_REDIRECT_URI', defaultValue: 'com.vetpax.app:/oauthredirect',
 );
+const String realtimeUrl = String.fromEnvironment('VETPAX_REALTIME_URL');
+Uri realtimeUri() {
+  if (realtimeUrl.isNotEmpty) return Uri.parse(realtimeUrl);
+  final api = Uri.parse(BASE_URL);
+  return Uri(scheme: api.scheme == 'https' ? 'wss' : 'ws', host: api.host,
+    port: api.hasPort ? api.port : null, path: '/ws/updates');
+}
 // No habilitar ROPC/password grant en un cliente móvil.

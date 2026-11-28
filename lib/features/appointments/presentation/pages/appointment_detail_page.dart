@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/core/errors/error_messages.dart';
+import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 import 'package:vetpax_frontend/core/ui/vetpax_ui.dart';
 import 'package:vetpax_frontend/core/utils/date_time_utils.dart';
 import 'package:vetpax_frontend/features/clinics/domain/entities/clinic.dart';
@@ -33,20 +36,48 @@ class _AppointmentDetailPageState extends State<AppointmentDetailPage> {
   late Appointment _appointment;
   bool _changed = false;
   bool _busy = false;
+  int _refreshGeneration = 0;
+  StreamSubscription<RealtimeEvent>? _events;
+  StreamSubscription<void>? _connections;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
     _appointment = widget.appointment;
+    final realtime = injector<RealtimeService>();
+    _events = realtime.events.where((e) => e.eventType == 'appointment.updated')
+        .listen((_) => _queueRefresh());
+    _connections = realtime.connected.listen((_) => _queueRefresh());
     _refresh();
+  }
+
+  void _queueRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer(const Duration(milliseconds: 250), _refresh);
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    _events?.cancel();
+    _connections?.cancel();
+    super.dispose();
   }
 
   /// Actualiza en silencio con el estado real del servidor.
   Future<void> _refresh() async {
+    final generation = ++_refreshGeneration;
     try {
       final latest = await widget.deps.getAppointment(_appointment.id);
-      if (!mounted) return;
-      setState(() => _appointment = latest);
+      if (!mounted || generation != _refreshGeneration) return;
+      setState(() {
+        if (latest.status != _appointment.status || latest.date != _appointment.date ||
+            latest.startTime != _appointment.startTime) {
+          _changed = true;
+        }
+        _appointment = latest;
+      });
     } catch (_) {
       // Se conserva lo que ya se mostraba; no es un error para la persona usuaria.
     }
@@ -59,6 +90,7 @@ class _AppointmentDetailPageState extends State<AppointmentDetailPage> {
       builder: (_) => RescheduleSheet(deps: widget.deps, appointment: _appointment),
     );
     if (updated == null || !mounted) return;
+    _refreshGeneration++;
     setState(() {
       _appointment = updated;
       _changed = true;
@@ -87,6 +119,7 @@ class _AppointmentDetailPageState extends State<AppointmentDetailPage> {
     try {
       final updated = await widget.deps.cancel(_appointment.id);
       if (!mounted) return;
+      _refreshGeneration++;
       setState(() {
         _appointment = updated;
         _changed = true;

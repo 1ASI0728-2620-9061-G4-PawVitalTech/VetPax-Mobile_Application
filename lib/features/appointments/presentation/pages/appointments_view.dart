@@ -1,5 +1,8 @@
+import 'dart:async';
 import 'package:flutter/material.dart';
+import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/core/errors/error_messages.dart';
+import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 import 'package:vetpax_frontend/core/ui/vetpax_ui.dart';
 import 'package:vetpax_frontend/core/utils/date_time_utils.dart';
 import 'package:vetpax_frontend/features/clinics/domain/entities/clinic.dart';
@@ -37,6 +40,9 @@ class AppointmentsViewState extends State<AppointmentsView>
     with AutomaticKeepAliveClientMixin {
   late Future<_ViewData> _future;
   bool _showUpcoming = true;
+  StreamSubscription<RealtimeEvent>? _events;
+  StreamSubscription<void>? _connections;
+  Timer? _refreshTimer;
 
   @override
   bool get wantKeepAlive => true;
@@ -45,6 +51,23 @@ class AppointmentsViewState extends State<AppointmentsView>
   void initState() {
     super.initState();
     _future = _load();
+    final realtime = injector<RealtimeService>();
+    _events = realtime.events.where((e) => e.eventType == 'appointment.updated')
+        .listen((_) => _queueRefresh());
+    _connections = realtime.connected.listen((_) => _queueRefresh());
+  }
+
+  void _queueRefresh() {
+    _refreshTimer?.cancel();
+    _refreshTimer = Timer(const Duration(milliseconds: 250), reload);
+  }
+
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    _events?.cancel();
+    _connections?.cancel();
+    super.dispose();
   }
 
   /// Vuelve a cargar la lista (lo usa la pantalla contenedora tras agendar).
@@ -166,7 +189,7 @@ class AppointmentsViewState extends State<AppointmentsView>
                 ),
             const SizedBox(height: 8),
             const Text(
-              'Aquí aparecen las citas agendadas desde esta aplicación.',
+              'Aquí aparecen todas las citas de tu cuenta.',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 12, color: kMuted),
             ),

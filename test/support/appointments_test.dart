@@ -2,12 +2,10 @@ import 'dart:convert';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:http/http.dart' as http;
 import 'package:vetpax_frontend/core/api/api_client.dart';
-import 'package:vetpax_frontend/features/appointments/data/datasources/appointments_local_data_source.dart';
 import 'package:vetpax_frontend/features/appointments/data/datasources/appointments_remote_data_source.dart';
 import 'package:vetpax_frontend/features/appointments/data/repositories/appointments_repository_impl.dart';
 import 'package:vetpax_frontend/features/appointments/domain/entities/appointment.dart';
 import 'package:vetpax_frontend/features/appointments/domain/usecases/get_my_appointments.dart';
-import 'memory_key_value_store.dart';
 import 'test_support.dart';
 
 Map<String, dynamic> _appt(String id, {String date = '2026-11-12', String start = '10:30:00', String end = '11:00:00', String status = 'Pending'}) => {
@@ -17,10 +15,8 @@ Map<String, dynamic> _appt(String id, {String date = '2026-11-12', String start 
       'createdAt': '2026-11-01T10:00:00Z', 'updatedAt': '2026-11-01T10:00:00Z',
     };
 
-AppointmentsRepositoryImpl _repo(ApiClient api, MemoryKeyValueStore store, {MemoryTokenStorage? tokens}) =>
-    AppointmentsRepositoryImpl(
+AppointmentsRepositoryImpl _repo(ApiClient api) => AppointmentsRepositoryImpl(
       remote: AppointmentsRemoteDataSource(api),
-      local: AppointmentsLocalDataSource(store: store, tokenStorage: tokens ?? MemoryTokenStorage()),
     );
 
 // "Ahora" fijo en Lima: martes 10/11/2026 12:00.
@@ -68,91 +64,49 @@ void main() {
 
   group('GetMyAppointments', () {
     test('separa próximas (ascendente) y anteriores (más reciente primero)', () async {
-      final store = MemoryKeyValueStore();
-      final data = {
-        'late': _appt('late', date: '2026-12-01'),
-        'soon': _appt('soon', date: '2026-11-11'),
-        'old1': _appt('old1', date: '2026-10-01'),
-        'old2': _appt('old2', date: '2026-10-20'),
-        'cancelled': _appt('cancelled', date: '2026-11-20', status: 'Cancelled'),
-      };
-      store.data['vp_appointments_user-1'] = data.keys.toList();
-      final api = apiWith((r) async => http.Response(jsonEncode(data[r.url.pathSegments.last]), 200));
-      final result = await GetMyAppointments(_repo(api, store), clock: _now)();
+      final data = [
+        _appt('late', date: '2026-12-01'),
+        _appt('soon', date: '2026-11-11'),
+        _appt('old1', date: '2026-10-01'),
+        _appt('old2', date: '2026-10-20'),
+        _appt('cancelled', date: '2026-11-20', status: 'Cancelled'),
+      ];
+      final api = apiWith((r) async {
+        expect(r.url.path, '/api/v1/me/appointments');
+        return http.Response(jsonEncode(data), 200);
+      });
+      final result = await GetMyAppointments(_repo(api), clock: _now)();
       expect(result.upcoming.map((a) => a.id).toList(), ['soon', 'late']);
       expect(result.past.map((a) => a.id).toList(), ['cancelled', 'old2', 'old1']);
     });
   });
 
   group('Repositorio', () {
-    test('agendar envía el cuerpo correcto y guarda el id', () async {
-      final store = MemoryKeyValueStore();
+    test('vincula la mascota antes de agendar y envía el cuerpo correcto', () async {
+      final methods = <String>[];
       late Map<String, dynamic> sent;
       final api = apiWith((r) async {
-        expect(r.method, 'POST');
+        methods.add(r.method);
+        if (r.method == 'PUT') {
+          expect(r.url.path, '/api/v1/pets/p1/clinics/c1');
+          return http.Response('', 204);
+        }
         expect(r.url.path, '/api/v1/appointments');
         sent = Map<String, dynamic>.from(jsonDecode(r.body) as Map);
         return http.Response(jsonEncode(_appt('new-1')), 201);
       });
-      final appt = await _repo(api, store).book(
+      final appt = await _repo(api).book(
           petId: 'p1', clinicId: 'c1', veterinarianId: 'v1', date: '2026-11-12', startTime: '10:30:00', reason: 'Control');
       expect(appt.id, 'new-1');
+      expect(methods, ['PUT', 'POST']);
       expect(sent, {'petId': 'p1', 'clinicId': 'c1', 'veterinarianId': 'v1', 'date': '2026-11-12', 'startTime': '10:30:00', 'reason': 'Control'});
-      expect(store.data['vp_appointments_user-1'], ['new-1']);
     });
 
-    test('no guarda el id si el backend rechaza la cita (409)', () async {
-      final store = MemoryKeyValueStore();
-      final api = apiWith((r) async => http.Response(jsonEncode({'detail': 'Slot taken'}), 409));
-      await expectLater(
-          _repo(api, store).book(petId: 'p', clinicId: 'c', veterinarianId: 'v', date: '2026-11-12', startTime: '10:30:00', reason: 'x'),
-          throwsA(isA<VetPaxApiException>()));
-      expect(store.data.isEmpty, isTrue);
-    });
-
-    test('cada usuario tiene su propio registro', () async {
-      final store = MemoryKeyValueStore();
-      final api = apiWith((r) async => http.Response(jsonEncode(_appt('x1')), 201));
-      await _repo(api, store, tokens: MemoryTokenStorage(userId: 'ana')).book(
-          petId: 'p', clinicId: 'c', veterinarianId: 'v', date: '2026-11-12', startTime: '10:30:00', reason: 'x');
-      expect(store.data['vp_appointments_ana'], ['x1']);
-      expect(store.data['vp_appointments_luis'], isNull);
-    });
-
-    test('elimina del registro las citas que ya no existen (404) y conserva el resto', () async {
-      final store = MemoryKeyValueStore();
-      store.data['vp_appointments_user-1'] = ['gone', 'ok'];
-      final api = apiWith((r) async => r.url.pathSegments.last == 'gone'
-          ? http.Response(jsonEncode({'message': 'Appointment not found.'}), 404)
-          : http.Response(jsonEncode(_appt('ok')), 200));
-      final items = await _repo(api, store).getMyAppointments();
-      expect(items.map((a) => a.id).toList(), ['ok']);
-      expect(store.data['vp_appointments_user-1'], ['ok']);
-    });
-
-    test('un fallo de red no borra el registro y se informa si todas fallan', () async {
-      final store = MemoryKeyValueStore();
-      store.data['vp_appointments_user-1'] = ['a', 'b'];
+    test('el listado vacío y los errores provienen del backend', () async {
+      final emptyApi = apiWith((r) async => http.Response('[]', 200));
+      expect(await _repo(emptyApi).getMyAppointments(), isEmpty);
       final api = apiWith((r) async => throw http.ClientException('sin red'));
-      await expectLater(_repo(api, store).getMyAppointments(), throwsA(isA<http.ClientException>()));
-      expect(store.data['vp_appointments_user-1'], ['a', 'b']);
-    });
-
-    test('si solo falla una, se muestran las demás', () async {
-      final store = MemoryKeyValueStore();
-      store.data['vp_appointments_user-1'] = ['a', 'b'];
-      final api = apiWith((r) async => r.url.pathSegments.last == 'a'
-          ? http.Response('{}', 500)
-          : http.Response(jsonEncode(_appt('b')), 200));
-      final items = await _repo(api, store).getMyAppointments();
-      expect(items.map((a) => a.id).toList(), ['b']);
-    });
-
-    test('sin citas guardadas no llama a la API', () async {
-      var calls = 0;
-      final api = apiWith((r) async { calls++; return http.Response('[]', 200); });
-      expect(await _repo(api, MemoryKeyValueStore()).getMyAppointments(), isEmpty);
-      expect(calls, 0);
+      await expectLater(_repo(api).getMyAppointments(), throwsA(isA<http.ClientException>()));
     });
 
     test('cancelar y reprogramar usan PATCH con la operación correcta', () async {
@@ -163,7 +117,7 @@ void main() {
         bodies.add(Map<String, dynamic>.from(jsonDecode(r.body) as Map));
         return http.Response(jsonEncode(_appt('a1', status: bodies.length == 1 ? 'Cancelled' : 'Pending')), 200);
       });
-      final repo = _repo(api, MemoryKeyValueStore());
+      final repo = _repo(api);
       final cancelled = await repo.cancel('a1');
       await repo.reschedule('a1', date: '2026-11-15', startTime: '09:00:00');
       expect(cancelled.status, AppointmentStatus.cancelled);
@@ -177,7 +131,7 @@ void main() {
         expect(r.url.queryParameters, {'clinicId': 'c1', 'veterinarianId': 'v1', 'date': '2026-11-12'});
         return http.Response(jsonEncode({'clinicId': 'c1', 'veterinarianId': 'v1', 'date': '2026-11-12', 'timeZoneId': 'America/Lima', 'durationMinutes': 30, 'slots': []}), 200);
       });
-      final repo = _repo(api, MemoryKeyValueStore());
+      final repo = _repo(api);
       expect((await repo.getMyPets()).single.name, 'Luna');
       expect((await repo.getAvailability(clinicId: 'c1', veterinarianId: 'v1', date: '2026-11-12')).slots, isEmpty);
     });
