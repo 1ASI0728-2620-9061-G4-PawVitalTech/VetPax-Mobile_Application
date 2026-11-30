@@ -5,20 +5,23 @@ import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 import 'package:vetpax_frontend/features/auth/domain/repositories/auth_repository.dart';
 import 'package:vetpax_frontend/features/vetpax/presentation/pages/owner_tabs.dart';
+import 'package:vetpax_frontend/features/vetpax/presentation/pets/pets_tab.dart'
+    as pets;
 import 'package:persistent_bottom_nav_bar/persistent_bottom_nav_bar.dart';
- 
+
 class MainPage extends StatefulWidget {
   const MainPage({super.key});
- 
+
   @override
   State<MainPage> createState() => _MainPageState();
 }
- 
+
 class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
   late PersistentTabController _controller;
   final _realtime = injector<RealtimeService>();
   StreamSubscription<void>? _sessionSubscription;
- 
+  int _petsRevision = 0;
+
   @override
   void initState() {
     super.initState();
@@ -39,21 +42,25 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
     if (state == AppLifecycleState.resumed) {
       _realtime.start();
     } else if (state == AppLifecycleState.paused ||
-        state == AppLifecycleState.hidden || state == AppLifecycleState.detached) {
+        state == AppLifecycleState.hidden ||
+        state == AppLifecycleState.detached) {
       _realtime.stop();
     }
   }
- 
+
   List<Widget> _buildScreens() {
     return [
-      DashboardTab(onNavigate: _controller.jumpToTab),
-      const PetsTab(),
+      DashboardTab(
+        onNavigate: _controller.jumpToTab,
+        petsRevision: _petsRevision,
+      ),
+      pets.PetsTab(onPetsChanged: () => setState(() => _petsRevision++)),
       const CitasTab(),
-      const TreatmentsTab(),
+      TreatmentsTab(petsRevision: _petsRevision),
       const ProfileTab(),
     ];
   }
- 
+
   List<PersistentBottomNavBarItem> _navBarsItems() {
     return [
       PersistentBottomNavBarItem(
@@ -93,7 +100,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       ),
     ];
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return PersistentTabView(
@@ -110,7 +117,7 @@ class _MainPageState extends State<MainPage> with WidgetsBindingObserver {
       navBarStyle: NavBarStyle.style3,
     );
   }
- 
+
   @override
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);

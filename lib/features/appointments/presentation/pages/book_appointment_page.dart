@@ -87,7 +87,8 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
         }
         _loading = false;
       });
-      if (_clinicId != null) await _loadVets(preselect: widget.initialVeterinarianId);
+      if (_clinicId != null)
+        await _loadVets(preselect: widget.initialVeterinarianId);
     } catch (e) {
       if (!mounted) return;
       setState(() {
@@ -182,26 +183,38 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
   }
 
   Widget _label(String text, {String? hint}) => Padding(
-        padding: const EdgeInsets.only(top: 18, bottom: 6),
-        child: Row(children: [
-          Expanded(
-              child: Text(text,
-                  style: const TextStyle(fontWeight: FontWeight.w700, color: kTextDark))),
-          if (hint != null) Text(hint, style: const TextStyle(fontSize: 12, color: kMuted)),
-        ]),
-      );
+    padding: const EdgeInsets.only(top: 18, bottom: 6),
+    child: Row(
+      children: [
+        Expanded(
+          child: Text(
+            text,
+            style: const TextStyle(
+              fontWeight: FontWeight.w700,
+              color: kTextDark,
+            ),
+          ),
+        ),
+        if (hint != null)
+          Text(hint, style: const TextStyle(fontSize: 12, color: kMuted)),
+      ],
+    ),
+  );
 
   InputDecoration get _fieldDecoration => InputDecoration(
-        border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
-        isDense: false,
-      );
+    border: OutlineInputBorder(borderRadius: BorderRadius.circular(12)),
+    isDense: false,
+  );
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: Colors.white,
       appBar: AppBar(
-        title: const Text('Agendar cita', style: TextStyle(fontWeight: FontWeight.bold)),
+        title: const Text(
+          'Agendar cita',
+          style: TextStyle(fontWeight: FontWeight.bold),
+        ),
         foregroundColor: kTextDark,
         backgroundColor: Colors.white,
       ),
@@ -211,129 +224,171 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
 
   Widget _body() {
     if (_loading) return const LoadingState();
-    if (_loadError != null) return ErrorState(message: _loadError!, onRetry: _init);
+    if (_loadError != null)
+      return ErrorState(message: _loadError!, onRetry: _init);
     if (_pets.isEmpty) {
       return const EmptyState(
-          icon: Icons.pets,
-          message: 'Primero registra una mascota en la pestaña Mascotas para poder agendar una cita.');
+        icon: Icons.pets,
+        message:
+            'Primero registra una mascota en la pestaña Mascotas para poder agendar una cita.',
+      );
     }
     if (_clinics.isEmpty) {
       return const EmptyState(
-          icon: Icons.local_hospital_outlined,
-          message: 'Todavía no hay clínicas disponibles para agendar.');
+        icon: Icons.local_hospital_outlined,
+        message: 'Todavía no hay clínicas disponibles para agendar.',
+      );
     }
-    return ListView(padding: const EdgeInsets.fromLTRB(16, 0, 16, 24), children: [
-      const SizedBox(height: 12),
-      const Text('Selecciona los datos para la consulta veterinaria.',
-          style: TextStyle(color: kMuted)),
-      _label('Paciente'),
-      DropdownButtonFormField<String>(
-        key: ValueKey('pet-$_petId'),
-        initialValue: _petId,
-        isExpanded: true,
-        decoration: _fieldDecoration.copyWith(hintText: 'Elige a tu mascota'),
-        items: [
-          for (final pet in _pets)
-            DropdownMenuItem(
-                value: pet.id,
-                child: Text(pet.species == null ? pet.name : '${pet.name} · ${pet.species}')),
-        ],
-        onChanged: (v) => setState(() => _petId = v),
-      ),
-      _label('Clínica veterinaria'),
-      DropdownButtonFormField<String>(
-        key: ValueKey('clinic-$_clinicId'),
-        initialValue: _clinicId,
-        isExpanded: true,
-        decoration: _fieldDecoration.copyWith(hintText: 'Elige una clínica'),
-        items: [
-          for (final clinic in _clinics)
-            DropdownMenuItem(value: clinic.id, child: Text(clinic.name, overflow: TextOverflow.ellipsis)),
-        ],
-        onChanged: (v) {
-          if (v == null || v == _clinicId) return;
-          setState(() => _clinicId = v);
-          _loadVets();
-        },
-      ),
-      _label('Veterinario'),
-      if (_loadingVets)
-        const Padding(
-            padding: EdgeInsets.symmetric(vertical: 12),
-            child: Center(child: CircularProgressIndicator()))
-      else if (_clinicId != null && _vets.isEmpty)
-        const Text('Esta clínica no tiene veterinarios activos por ahora.',
-            style: TextStyle(color: kMuted))
-      else
+    return ListView(
+      keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      children: [
+        const SizedBox(height: 12),
+        const Text(
+          'Selecciona los datos para la consulta veterinaria.',
+          style: TextStyle(color: kMuted),
+        ),
+        _label('Paciente'),
         DropdownButtonFormField<String>(
-          key: ValueKey('vet-$_clinicId-${_vets.length}-$_vetId'),
-          initialValue: _vetId,
+          key: ValueKey('pet-$_petId'),
+          initialValue: _petId,
           isExpanded: true,
-          decoration: _fieldDecoration.copyWith(
-              hintText: _clinicId == null ? 'Primero elige una clínica' : 'Elige un veterinario'),
+          decoration: _fieldDecoration.copyWith(hintText: 'Elige a tu mascota'),
           items: [
-            for (final vet in _vets) DropdownMenuItem(value: vet.id, child: Text(vet.displayName)),
+            for (final pet in _pets)
+              DropdownMenuItem(
+                value: pet.id,
+                child: Text(
+                  pet.species == null
+                      ? pet.name
+                      : '${pet.name} · ${pet.species}',
+                ),
+              ),
           ],
-          onChanged: _clinicId == null
-              ? null
-              : (v) => setState(() {
+          onChanged: (v) => setState(() => _petId = v),
+        ),
+        _label('Clínica veterinaria'),
+        DropdownButtonFormField<String>(
+          key: ValueKey('clinic-$_clinicId'),
+          initialValue: _clinicId,
+          isExpanded: true,
+          decoration: _fieldDecoration.copyWith(hintText: 'Elige una clínica'),
+          items: [
+            for (final clinic in _clinics)
+              DropdownMenuItem(
+                value: clinic.id,
+                child: Text(clinic.name, overflow: TextOverflow.ellipsis),
+              ),
+          ],
+          onChanged: (v) {
+            if (v == null || v == _clinicId) return;
+            setState(() => _clinicId = v);
+            _loadVets();
+          },
+        ),
+        _label('Veterinario'),
+        if (_loadingVets)
+          const Padding(
+            padding: EdgeInsets.symmetric(vertical: 12),
+            child: Center(child: CircularProgressIndicator()),
+          )
+        else if (_clinicId != null && _vets.isEmpty)
+          const Text(
+            'Esta clínica no tiene veterinarios activos por ahora.',
+            style: TextStyle(color: kMuted),
+          )
+        else
+          DropdownButtonFormField<String>(
+            key: ValueKey('vet-$_clinicId-${_vets.length}-$_vetId'),
+            initialValue: _vetId,
+            isExpanded: true,
+            decoration: _fieldDecoration.copyWith(
+              hintText: _clinicId == null
+                  ? 'Primero elige una clínica'
+                  : 'Elige un veterinario',
+            ),
+            items: [
+              for (final vet in _vets)
+                DropdownMenuItem(value: vet.id, child: Text(vet.displayName)),
+            ],
+            onChanged: _clinicId == null
+                ? null
+                : (v) => setState(() {
                     _vetId = v;
                     _slot = null;
                   }),
-        ),
-      _label('Fecha'),
-      OutlinedButton.icon(
-        style: OutlinedButton.styleFrom(
+          ),
+        _label('Fecha'),
+        OutlinedButton.icon(
+          style: OutlinedButton.styleFrom(
             minimumSize: const Size.fromHeight(52),
             alignment: Alignment.centerLeft,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12))),
-        icon: const Icon(Icons.calendar_month),
-        label: Text(_date == null ? 'Elige una fecha' : longDateEs(_date!)),
-        onPressed: _pickDate,
-      ),
-      _label('Horario preferente'),
-      SlotSelector(
-        getAvailability: widget.deps.getAvailability,
-        clinicId: _clinicId,
-        veterinarianId: _vetId,
-        date: _date,
-        selected: _slot,
-        refreshToken: _slotsRefresh,
-        onSelected: (slot) => setState(() => _slot = slot),
-      ),
-      _label('Motivo de consulta'),
-      DropdownButtonFormField<String>(
-        initialValue: _reason,
-        isExpanded: true,
-        decoration: _fieldDecoration,
-        items: [for (final r in _reasons) DropdownMenuItem(value: r, child: Text(r))],
-        onChanged: (v) => setState(() => _reason = v ?? _reason),
-      ),
-      _label('Observación adicional', hint: 'Opcional'),
-      TextField(
-        controller: _notes,
-        maxLines: 3,
-        maxLength: 400,
-        decoration: _fieldDecoration.copyWith(
-            hintText: 'Cuéntale al veterinario cualquier síntoma o consulta previa.'),
-      ),
-      const SizedBox(height: 12),
-      FilledButton.icon(
-        style: FilledButton.styleFrom(
-            backgroundColor: kBrandBlue, minimumSize: const Size.fromHeight(52)),
-        onPressed: _canSubmit ? _submit : null,
-        icon: _saving
-            ? const SizedBox(
-                width: 18,
-                height: 18,
-                child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
-            : const Icon(Icons.check_circle_outline),
-        label: const Text('Confirmar cita'),
-      ),
-      TextButton(
-        onPressed: _saving ? null : () => Navigator.of(context).pop(),
-        child: const Text('Cancelar'),
-      ),
-    ]);
+            shape: RoundedRectangleBorder(
+              borderRadius: BorderRadius.circular(12),
+            ),
+          ),
+          icon: const Icon(Icons.calendar_month),
+          label: Text(_date == null ? 'Elige una fecha' : longDateEs(_date!)),
+          onPressed: _pickDate,
+        ),
+        _label('Horario preferente'),
+        SlotSelector(
+          getAvailability: widget.deps.getAvailability,
+          clinicId: _clinicId,
+          veterinarianId: _vetId,
+          date: _date,
+          selected: _slot,
+          refreshToken: _slotsRefresh,
+          onSelected: (slot) => setState(() => _slot = slot),
+        ),
+        _label('Motivo de consulta'),
+        DropdownButtonFormField<String>(
+          initialValue: _reason,
+          isExpanded: true,
+          decoration: _fieldDecoration,
+          items: [
+            for (final r in _reasons)
+              DropdownMenuItem(value: r, child: Text(r)),
+          ],
+          onChanged: (v) => setState(() => _reason = v ?? _reason),
+        ),
+        _label('Observación adicional', hint: 'Opcional'),
+        TextField(
+          controller: _notes,
+          maxLines: 3,
+          maxLength: 400,
+          textInputAction: TextInputAction.done,
+          onSubmitted: (_) => FocusScope.of(context).unfocus(),
+          scrollPadding: const EdgeInsets.only(bottom: 140),
+          decoration: _fieldDecoration.copyWith(
+            hintText:
+                'Cuéntale al veterinario cualquier síntoma o consulta previa.',
+          ),
+        ),
+        const SizedBox(height: 12),
+        FilledButton.icon(
+          style: FilledButton.styleFrom(
+            backgroundColor: kBrandBlue,
+            minimumSize: const Size.fromHeight(52),
+          ),
+          onPressed: _canSubmit ? _submit : null,
+          icon: _saving
+              ? const SizedBox(
+                  width: 18,
+                  height: 18,
+                  child: CircularProgressIndicator(
+                    strokeWidth: 2,
+                    color: Colors.white,
+                  ),
+                )
+              : const Icon(Icons.check_circle_outline),
+          label: const Text('Confirmar cita'),
+        ),
+        TextButton(
+          onPressed: _saving ? null : () => Navigator.of(context).pop(),
+          child: const Text('Cancelar'),
+        ),
+      ],
+    );
   }
 }
