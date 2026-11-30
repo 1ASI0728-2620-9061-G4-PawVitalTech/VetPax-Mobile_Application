@@ -38,7 +38,6 @@ class IconTextField extends StatelessWidget {
             style: const TextStyle(
               color: Color(0xFF1F2937),
               fontSize: 14,
-              fontFamily: 'Arimo',
               fontWeight: FontWeight.w400,
             ),
           ),
@@ -53,7 +52,6 @@ class IconTextField extends StatelessWidget {
               hintStyle: const TextStyle(
                 color: Color(0xFF6B7280),
                 fontSize: 16,
-                fontFamily: 'Arimo',
               ),
               filled: true,
               fillColor: const Color(0xFFF9FAFB),

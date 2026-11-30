@@ -69,7 +69,6 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     color: Color(0xFF1F2937),
                     fontSize: 20,
-                    fontFamily: 'Arimo',
                     fontWeight: FontWeight.w700,
                   ),
                 ),
@@ -80,7 +79,6 @@ class _LoginPageState extends State<LoginPage> {
                   style: TextStyle(
                     color: Color(0xFF6B7280),
                     fontSize: 16,
-                    fontFamily: 'Arimo',
                     fontWeight: FontWeight.w400,
                   ),
                 ),
@@ -126,7 +124,6 @@ class _LoginPageState extends State<LoginPage> {
                             style: TextStyle(
                               color: Colors.white,
                               fontSize: 16,
-                              fontFamily: 'Arimo',
                             ),
                           ),
                   ),
@@ -138,7 +135,6 @@ class _LoginPageState extends State<LoginPage> {
                     style: const TextStyle(
                       color: Color(0xFF6B7280),
                       fontSize: 14,
-                      fontFamily: 'Arimo',
                     ),
                     children: [
                       TextSpan(
