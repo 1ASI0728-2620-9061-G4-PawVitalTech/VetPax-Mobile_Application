@@ -149,8 +149,6 @@ class _ProfileTabState extends State<ProfileTab> {
                 Text(profilePetsSummary(data.petCount!),
                   style: const TextStyle(color: _muted, fontSize: 13)),
               ],
-              const SizedBox(height: 20),
-              _unavailableAction('Editar perfil', Icons.edit_outlined),
             ])),
             const SizedBox(height: 18),
             _panel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -158,7 +156,7 @@ class _ProfileTabState extends State<ProfileTab> {
               const SizedBox(height: 16),
               _infoRow(Icons.email_outlined, 'Correo electrónico', email),
               const Divider(height: 26, color: Color(0xFFE9EEF5)),
-              _infoRow(Icons.phone_outlined, 'Teléfono', 'No disponible en la API'),
+              _infoRow(Icons.phone_outlined, 'Teléfono', 'Sin registrar'),
               const Divider(height: 26, color: Color(0xFFE9EEF5)),
               _infoRow(Icons.badge_outlined, 'ID del propietario', profileValue(user['userId'])),
             ])),
@@ -173,10 +171,9 @@ class _ProfileTabState extends State<ProfileTab> {
                 const Expanded(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('Notificaciones', style: TextStyle(fontWeight: FontWeight.w600, color: _ink)),
                   SizedBox(height: 3),
-                  Text('Configuración pendiente de integración',
+                  Text('Recordatorios y novedades de VetPax',
                     style: TextStyle(fontSize: 12, color: _muted)),
                 ])),
-                const Icon(Icons.info_outline, color: _muted, size: 20),
               ]),
             ])),
             const SizedBox(height: 24),
@@ -224,20 +221,6 @@ Widget _infoRow(IconData icon, String label, String value) => Row(
       SelectableText(value, style: const TextStyle(color: _ink, fontWeight: FontWeight.w600)),
     ])),
   ],
-);
-
-Widget _unavailableAction(String label, IconData icon) => SizedBox(
-  width: double.infinity,
-  child: OutlinedButton.icon(
-    onPressed: null,
-    icon: Icon(icon, size: 18), label: Text('$label · Próximamente'),
-    style: OutlinedButton.styleFrom(
-      disabledForegroundColor: const Color(0xFF688A85),
-      backgroundColor: const Color(0xFFF1FAF8),
-      side: const BorderSide(color: Color(0xFFBCF0E7)),
-      minimumSize: const Size.fromHeight(48),
-    ),
-  ),
 );
 
 class _SectionTitle extends StatelessWidget {

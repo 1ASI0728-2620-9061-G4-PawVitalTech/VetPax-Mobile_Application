@@ -80,7 +80,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
               )),
             ])),
             const SizedBox(height: 16),
-            petNotice('La API actual no entrega foto, peso actual, diagnósticos resumidos ni próxima cita dentro del detalle de mascota. Estos datos no se muestran de manera ficticia.'),
+            petNotice('Mantén al día sus cuidados y consulta aquí su información clínica.'),
           ]);
         },
       ),

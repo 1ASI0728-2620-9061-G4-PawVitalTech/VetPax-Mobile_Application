@@ -79,9 +79,6 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
           const SizedBox(height: 22),
           Center(child: CircleAvatar(radius: 47, backgroundColor: const Color(0xFFE5F9F5),
             child: const Icon(Icons.pets, color: petTeal, size: 48))),
-          const SizedBox(height: 10),
-          const Center(child: Text('La carga de fotos no está disponible en esta API.',
-            style: TextStyle(color: petMuted, fontSize: 12))),
           const SizedBox(height: 23),
           petPanel(child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             TextFormField(controller: _name, maxLength: 80, textCapitalization: TextCapitalization.words,

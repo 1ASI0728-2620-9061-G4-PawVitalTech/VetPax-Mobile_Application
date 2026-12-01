@@ -241,7 +241,12 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
     }
     return ListView(
       keyboardDismissBehavior: ScrollViewKeyboardDismissBehavior.onDrag,
-      padding: const EdgeInsets.fromLTRB(16, 0, 16, 24),
+      padding: EdgeInsets.fromLTRB(
+        16,
+        0,
+        16,
+        MediaQuery.viewInsetsOf(context).bottom + 24,
+      ),
       children: [
         const SizedBox(height: 12),
         const Text(
