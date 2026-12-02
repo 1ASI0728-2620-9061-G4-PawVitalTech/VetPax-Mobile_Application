@@ -35,8 +35,11 @@ class BookAppointmentPage extends StatefulWidget {
   State<BookAppointmentPage> createState() => _BookAppointmentPageState();
 }
 
-class _BookAppointmentPageState extends State<BookAppointmentPage> {
+class _BookAppointmentPageState extends State<BookAppointmentPage>
+    with WidgetsBindingObserver {
   final TextEditingController _notes = TextEditingController();
+  final FocusNode _notesFocus = FocusNode();
+  final GlobalKey _notesFieldKey = GlobalKey();
 
   List<BookingPet> _pets = const [];
   List<Clinic> _clinics = const [];
@@ -59,13 +62,41 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
   @override
   void initState() {
     super.initState();
+    WidgetsBinding.instance.addObserver(this);
+    _notesFocus.addListener(_handleNotesFocus);
     _init();
   }
 
   @override
   void dispose() {
+    WidgetsBinding.instance.removeObserver(this);
+    _notesFocus.removeListener(_handleNotesFocus);
+    _notesFocus.dispose();
     _notes.dispose();
     super.dispose();
+  }
+
+  @override
+  void didChangeMetrics() {
+    if (_notesFocus.hasFocus) _revealNotesField();
+  }
+
+  void _handleNotesFocus() {
+    if (_notesFocus.hasFocus) _revealNotesField();
+  }
+
+  void _revealNotesField() {
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || !_notesFocus.hasFocus) return;
+      final fieldContext = _notesFieldKey.currentContext;
+      if (fieldContext == null) return;
+      Scrollable.ensureVisible(
+        fieldContext,
+        alignment: 0.15,
+        duration: const Duration(milliseconds: 250),
+        curve: Curves.easeOut,
+      );
+    });
   }
 
   Future<void> _init() async {
@@ -358,16 +389,21 @@ class _BookAppointmentPageState extends State<BookAppointmentPage> {
           onChanged: (v) => setState(() => _reason = v ?? _reason),
         ),
         _label('Observación adicional', hint: 'Opcional'),
-        TextField(
-          controller: _notes,
-          maxLines: 3,
-          maxLength: 400,
-          textInputAction: TextInputAction.done,
-          onSubmitted: (_) => FocusScope.of(context).unfocus(),
-          scrollPadding: const EdgeInsets.only(bottom: 140),
-          decoration: _fieldDecoration.copyWith(
-            hintText:
-                'Cuéntale al veterinario cualquier síntoma o consulta previa.',
+        Container(
+          key: _notesFieldKey,
+          child: TextField(
+            controller: _notes,
+            focusNode: _notesFocus,
+            maxLines: 3,
+            maxLength: 400,
+            textInputAction: TextInputAction.done,
+            onTap: _revealNotesField,
+            onSubmitted: (_) => FocusScope.of(context).unfocus(),
+            scrollPadding: const EdgeInsets.only(bottom: 140),
+            decoration: _fieldDecoration.copyWith(
+              hintText:
+                  'Cuéntale al veterinario cualquier síntoma o consulta previa.',
+            ),
           ),
         ),
         const SizedBox(height: 12),
