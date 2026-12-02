@@ -62,4 +62,17 @@ void main() {
       baseUrl: 'http://localhost:5139/api/v1', tokenStorage: MemoryTokenStorage(), client: client));
     await expectLater(repo.myPets(), throwsA(isA<VetPaxApiException>()));
   });
+
+  test('Vincula la mascota a la clinica antes de agendar', () async {
+    final client = MockClient((request) async {
+      expect(request.method, 'PUT');
+      expect(request.url.path, '/api/v1/pets/pet-1/clinics/clinic-1');
+      expect(request.headers['Authorization'], 'Bearer test-token');
+      return http.Response('', 204);
+    });
+    final repo = VetPaxRepository(ApiClient(
+      baseUrl: 'http://localhost:5139/api/v1', tokenStorage: MemoryTokenStorage(), client: client));
+
+    await repo.linkPetToClinic('pet-1', 'clinic-1');
+  });
 }

@@ -5,11 +5,11 @@
 // En iOS Simulator, localhost se refiere al Mac anfitrión.
 const String BASE_URL = String.fromEnvironment(
   'VETPAX_API_URL',
-  defaultValue: 'http://localhost:5139/api/v1',
+  defaultValue: 'https://vetpax-api-production.up.railway.app/api/v1',
 );
 const String KEYCLOAK_URL = String.fromEnvironment(
   'VETPAX_KEYCLOAK_URL',
-  defaultValue: 'http://localhost:8080',
+  defaultValue: 'https://keycloak-production-91a6.up.railway.app',
 );
 const String KEYCLOAK_REALM = String.fromEnvironment(
   'VETPAX_KEYCLOAK_REALM', defaultValue: 'vetpax',
@@ -20,4 +20,11 @@ const String KEYCLOAK_CLIENT_ID = String.fromEnvironment(
 const String KEYCLOAK_REDIRECT_URI = String.fromEnvironment(
   'VETPAX_REDIRECT_URI', defaultValue: 'com.vetpax.app:/oauthredirect',
 );
+const String realtimeUrl = String.fromEnvironment('VETPAX_REALTIME_URL');
+Uri realtimeUri() {
+  if (realtimeUrl.isNotEmpty) return Uri.parse(realtimeUrl);
+  final api = Uri.parse(BASE_URL);
+  return Uri(scheme: api.scheme == 'https' ? 'wss' : 'ws', host: api.host,
+    port: api.hasPort ? api.port : null, path: '/ws/updates');
+}
 // No habilitar ROPC/password grant en un cliente móvil.
