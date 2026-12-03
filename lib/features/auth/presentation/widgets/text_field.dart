@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
- 
+
 class IconTextField extends StatelessWidget {
   final String label;
   final String hint;
@@ -11,7 +11,7 @@ class IconTextField extends StatelessWidget {
   final VoidCallback? togglePasswordVisibility;
   final TextEditingController? controller;
   final String? Function(String?)? validator;
- 
+
   const IconTextField({
     super.key,
     required this.label,
@@ -25,7 +25,7 @@ class IconTextField extends StatelessWidget {
     this.controller,
     this.validator,
   });
- 
+
   @override
   Widget build(BuildContext context) {
     return Padding(
@@ -57,15 +57,24 @@ class IconTextField extends StatelessWidget {
               fillColor: const Color(0xFFF9FAFB),
               border: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.35),
+                borderSide: const BorderSide(
+                  color: Color(0xFFE5E7EB),
+                  width: 1.35,
+                ),
               ),
               enabledBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.35),
+                borderSide: const BorderSide(
+                  color: Color(0xFFE5E7EB),
+                  width: 1.35,
+                ),
               ),
               focusedBorder: OutlineInputBorder(
                 borderRadius: BorderRadius.circular(12),
-                borderSide: const BorderSide(color: Color(0xFFE5E7EB), width: 1.35),
+                borderSide: const BorderSide(
+                  color: Color(0xFFE5E7EB),
+                  width: 1.35,
+                ),
               ),
               prefixIcon: Icon(icon, size: 20, color: const Color(0xFF6B7280)),
               suffixIcon: showVisibilityToggle

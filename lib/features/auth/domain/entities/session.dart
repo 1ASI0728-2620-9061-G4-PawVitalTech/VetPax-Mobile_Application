@@ -1,4 +1,5 @@
 import 'user.dart';
+
 class Session {
   final String token;
   final User user;

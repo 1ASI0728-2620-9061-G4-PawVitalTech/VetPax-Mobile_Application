@@ -7,6 +7,7 @@ abstract class AppointmentsRepository {
     required String clinicId,
     required String veterinarianId,
     required String date,
+    String? petId,
   });
 
   Future<Appointment> book({

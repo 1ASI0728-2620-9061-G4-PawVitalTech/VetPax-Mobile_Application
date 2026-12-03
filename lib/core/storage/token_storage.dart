@@ -13,4 +13,6 @@ abstract class TokenStorage {
   Future<void> saveStatus(String status);
   Future<String?> getStatus();
   Future<void> clearAll();
+  Future<void> saveIdToken(String token);
+  Future<String?> getIdToken();
 }
