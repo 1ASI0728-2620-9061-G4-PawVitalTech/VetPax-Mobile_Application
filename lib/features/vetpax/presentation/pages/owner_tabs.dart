@@ -7,6 +7,8 @@ import 'package:vetpax_frontend/features/appointments/domain/entities/appointmen
 import 'package:vetpax_frontend/features/appointments/domain/usecases/get_my_appointments.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
 import 'package:vetpax_frontend/features/vetpax/domain/medication_plan_rules.dart';
+import 'dart:async';
+import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 
 final VetPaxRepository _repo = injector<VetPaxRepository>();
 const _blue = Color(0xFF2563EB);
@@ -86,11 +88,49 @@ class _DashboardTabState extends State<DashboardTab> {
   Future<(List<Map<String, dynamic>>, Map<String, dynamic>?)>? _care;
   Future<MyAppointments>? _appointments;
   String? _selectedPet;
+  StreamSubscription<RealtimeEvent>? _events;
+  StreamSubscription<void>? _connections;
+  Timer? _refreshTimer;
+
+  int _loadGeneration = 0;
 
   @override
   void initState() {
     super.initState();
+
+    final realtime = injector<RealtimeService>();
+
+    _events = realtime.events
+        .where(
+          (event) =>
+              event.eventType == 'appointment.updated' ||
+              event.eventType == 'clinical.attention.created',
+        )
+        .listen((_) => _queueRefresh());
+
+    _connections = realtime.connected.listen((_) => _queueRefresh());
+
     _reload();
+  }
+
+  void _queueRefresh() {
+    _refreshTimer?.cancel();
+
+    _refreshTimer = Timer(const Duration(milliseconds: 250), () {
+      if (mounted) {
+        _reload();
+      }
+    });
+  }
+
+  @override
+  void dispose() {
+    _loadGeneration++;
+    _refreshTimer?.cancel();
+    _events?.cancel();
+    _connections?.cancel();
+
+    super.dispose();
   }
 
   @override
@@ -99,15 +139,28 @@ class _DashboardTabState extends State<DashboardTab> {
     if (oldWidget.petsRevision != widget.petsRevision) _reload();
   }
 
-  void _reload() => setState(() => _future = _load());
+  void _reload() {
+    if (!mounted) return;
+
+    setState(() {
+      _future = _load();
+    });
+  }
 
   Future<
     (Map<String, dynamic>, List<Map<String, dynamic>>, Map<String, dynamic>)
   >
   _load() async {
+    final generation = ++_loadGeneration;
+
     final user = await _repo.me();
     final pets = await _repo.myPets();
     final adherence = await _repo.adherence();
+
+    if (!mounted || generation != _loadGeneration) {
+      return (user, pets, adherence);
+    }
+
     _appointments = injector<GetMyAppointments>()();
 
     if (pets.isNotEmpty) {
@@ -117,6 +170,9 @@ class _DashboardTabState extends State<DashboardTab> {
 
       _selectedPet = selected;
       _care = _loadCare(selected);
+    } else {
+      _selectedPet = null;
+      _care = null;
     }
 
     return (user, pets, adherence);

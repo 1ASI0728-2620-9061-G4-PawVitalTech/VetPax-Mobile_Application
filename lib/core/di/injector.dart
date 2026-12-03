@@ -22,12 +22,24 @@ import 'package:vetpax_frontend/features/clinics/data/repositories/clinics_repos
 import 'package:vetpax_frontend/features/clinics/domain/usecases/get_clinic_veterinarians.dart';
 import 'package:vetpax_frontend/features/clinics/domain/usecases/get_clinics.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
+import 'package:vetpax_frontend/core/notifications/push_notification_service.dart';
 
 final TokenStorage tokenStorage = TokenStorageImpl();
-final ApiClient apiClient = ApiClient(baseUrl: BASE_URL, tokenStorage: tokenStorage);
-final AuthRemoteDataSource authRemoteDataSource = AuthRemoteDataSource(apiClient: apiClient);
+final ApiClient apiClient = ApiClient(
+  baseUrl: BASE_URL,
+  tokenStorage: tokenStorage,
+);
+final PushNotificationService pushNotificationService = PushNotificationService(
+  api: apiClient,
+  storage: tokenStorage,
+);
+final AuthRemoteDataSource authRemoteDataSource = AuthRemoteDataSource(
+  apiClient: apiClient,
+);
 final AuthRepository authRepository = AuthRepositoryImpl(
-  remoteDataSource: authRemoteDataSource, tokenStorage: tokenStorage,
+  remoteDataSource: authRemoteDataSource,
+  tokenStorage: tokenStorage,
+  beforeLogout: pushNotificationService.stop,
 );
 final LoginUser loginUserUseCase = LoginUser(authRepository);
 final RegisterUser registerUserUseCase = RegisterUser(authRepository);
@@ -35,15 +47,23 @@ final VetPaxRepository vetPaxRepository = VetPaxRepository(apiClient);
 final appointmentsRepository = AppointmentsRepositoryImpl(
   remote: AppointmentsRemoteDataSource(apiClient),
 );
-final clinicsRepository = ClinicsRepositoryImpl(ClinicsRemoteDataSource(apiClient));
+final clinicsRepository = ClinicsRepositoryImpl(
+  ClinicsRemoteDataSource(apiClient),
+);
 final RealtimeService realtimeService = RealtimeService(
-  storage: tokenStorage, auth: authRepository, uri: realtimeUri(),
+  storage: tokenStorage,
+  auth: authRepository,
+  uri: realtimeUri(),
 );
 
 void configureInjector() {
   apiClient.refreshAccessToken = authRepository.refreshAccessToken;
 }
+
 T injector<T>() {
+  if (T == PushNotificationService) {
+    return pushNotificationService as T;
+  }
   if (T == TokenStorage) return tokenStorage as T;
   if (T == ApiClient) return apiClient as T;
   if (T == AuthRepository) return authRepository as T;
@@ -51,14 +71,18 @@ T injector<T>() {
   if (T == RegisterUser) return registerUserUseCase as T;
   if (T == VetPaxRepository) return vetPaxRepository as T;
   if (T == RealtimeService) return realtimeService as T;
-  if (T == GetMyAppointments) return GetMyAppointments(appointmentsRepository) as T;
+  if (T == GetMyAppointments)
+    return GetMyAppointments(appointmentsRepository) as T;
   if (T == GetBookingPets) return GetBookingPets(appointmentsRepository) as T;
   if (T == GetAvailability) return GetAvailability(appointmentsRepository) as T;
   if (T == BookAppointment) return BookAppointment(appointmentsRepository) as T;
   if (T == GetAppointment) return GetAppointment(appointmentsRepository) as T;
-  if (T == CancelAppointment) return CancelAppointment(appointmentsRepository) as T;
-  if (T == RescheduleAppointment) return RescheduleAppointment(appointmentsRepository) as T;
+  if (T == CancelAppointment)
+    return CancelAppointment(appointmentsRepository) as T;
+  if (T == RescheduleAppointment)
+    return RescheduleAppointment(appointmentsRepository) as T;
   if (T == GetClinics) return GetClinics(clinicsRepository) as T;
-  if (T == GetClinicVeterinarians) return GetClinicVeterinarians(clinicsRepository) as T;
+  if (T == GetClinicVeterinarians)
+    return GetClinicVeterinarians(clinicsRepository) as T;
   throw StateError('Dependencia no registrada: $T');
 }

@@ -80,6 +80,19 @@ class _BookAppointmentPageState extends State<BookAppointmentPage>
   void didChangeMetrics() {
     if (_notesFocus.hasFocus) _revealNotesField();
   }
+  @override
+  void didChangeAppLifecycleState(
+    AppLifecycleState state,
+  ) {
+    if (state == AppLifecycleState.resumed &&
+        mounted &&
+        !_saving) {
+      setState(() {
+        _slot = null;
+        _slotsRefresh++;
+      });
+    }
+  }
 
   void _handleNotesFocus() {
     if (_notesFocus.hasFocus) _revealNotesField();
@@ -301,7 +314,16 @@ class _BookAppointmentPageState extends State<BookAppointmentPage>
                 ),
               ),
           ],
-          onChanged: (v) => setState(() => _petId = v),
+          onChanged: _saving
+            ? null
+            : (v) {
+                if (v == _petId) return;
+
+                setState(() {
+                  _petId = v;
+                  _slot = null;
+                });
+              },
         ),
         _label('Clínica veterinaria'),
         DropdownButtonFormField<String>(
@@ -372,10 +394,15 @@ class _BookAppointmentPageState extends State<BookAppointmentPage>
           getAvailability: widget.deps.getAvailability,
           clinicId: _clinicId,
           veterinarianId: _vetId,
+          petId: _petId,
           date: _date,
           selected: _slot,
           refreshToken: _slotsRefresh,
-          onSelected: (slot) => setState(() => _slot = slot),
+          onSelected: (slot) {
+            if (_saving) return;
+
+            setState(() => _slot = slot);
+          },
         ),
         _label('Motivo de consulta'),
         DropdownButtonFormField<String>(

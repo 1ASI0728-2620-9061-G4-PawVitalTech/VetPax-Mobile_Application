@@ -1,0 +1,29 @@
+{
+  "project_info": {
+    "project_number": "551259506676",
+    "project_id": "vetpax",
+    "storage_bucket": "vetpax.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:551259506676:android:d0ec86760898333b71dba1",
+        "android_client_info": {
+          "package_name": "com.upc.dispenxcore.dispenxcore_frontend"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCNr_CPqQYVBju3QeSQrRuAr16MMMTXqQU"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

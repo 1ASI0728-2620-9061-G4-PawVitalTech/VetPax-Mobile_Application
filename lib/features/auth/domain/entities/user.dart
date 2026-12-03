@@ -6,8 +6,13 @@ class User {
   final Role role;
   final String firstName;
   final String lastName;
-  const User({required this.id, required this.email, required this.role,
-    this.firstName = '', this.lastName = ''});
+  const User({
+    required this.id,
+    required this.email,
+    required this.role,
+    this.firstName = '',
+    this.lastName = '',
+  });
 
   factory User.fromJson(Map<String, dynamic> json) {
     final roleName = (json['role'] ?? 'owner').toString().toLowerCase();

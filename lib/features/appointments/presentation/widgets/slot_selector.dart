@@ -11,6 +11,7 @@ import '../../domain/usecases/get_availability.dart';
 class SlotSelector extends StatefulWidget {
   final GetAvailability getAvailability;
   final String? clinicId;
+  final String? petId;
   final String? veterinarianId;
   final DateTime? date;
   final String? selected; // startTime tal como lo devuelve la API ("10:30:00")
@@ -22,6 +23,7 @@ class SlotSelector extends StatefulWidget {
     required this.getAvailability,
     required this.clinicId,
     required this.veterinarianId,
+    required this.petId,
     required this.date,
     required this.selected,
     required this.onSelected,
@@ -39,7 +41,10 @@ class _SlotSelectorState extends State<SlotSelector> {
   int _request = 0;
 
   bool get _ready =>
-      widget.clinicId != null && widget.veterinarianId != null && widget.date != null;
+    widget.clinicId != null &&
+    widget.veterinarianId != null &&
+    widget.petId != null &&
+    widget.date != null;
 
   @override
   void initState() {
@@ -50,8 +55,10 @@ class _SlotSelectorState extends State<SlotSelector> {
   @override
   void didUpdateWidget(covariant SlotSelector old) {
     super.didUpdateWidget(old);
+
     if (old.clinicId != widget.clinicId ||
         old.veterinarianId != widget.veterinarianId ||
+        old.petId != widget.petId ||
         old.date != widget.date ||
         old.refreshToken != widget.refreshToken) {
       _load();
@@ -77,6 +84,7 @@ class _SlotSelectorState extends State<SlotSelector> {
         clinicId: widget.clinicId!,
         veterinarianId: widget.veterinarianId!,
         date: toDateOnly(widget.date!),
+        petId: widget.petId!,
       );
       if (!mounted || request != _request) return; // llegó una respuesta vieja
       setState(() {
@@ -105,7 +113,7 @@ class _SlotSelectorState extends State<SlotSelector> {
   @override
   Widget build(BuildContext context) {
     if (!_ready) {
-      return const Text('Elige clínica, veterinario y fecha para ver los horarios.',
+      return const Text('Elige mascota, clínica, veterinario y fecha para ver los horarios.',
           style: TextStyle(color: kMuted));
     }
     if (_loading) {

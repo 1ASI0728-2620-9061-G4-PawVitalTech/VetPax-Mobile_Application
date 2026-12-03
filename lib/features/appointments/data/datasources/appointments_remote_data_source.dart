@@ -30,12 +30,18 @@ class AppointmentsRemoteDataSource {
     required String clinicId,
     required String veterinarianId,
     required String date,
+    String? petId,
   }) async {
-    final data = await api.get('/appointments/availability', query: {
-      'clinicId': clinicId,
-      'veterinarianId': veterinarianId,
-      'date': date,
-    });
+    final data = await api.get(
+      '/appointments/availability',
+      query: {
+        'clinicId': clinicId,
+        'veterinarianId': veterinarianId,
+        'date': date,
+        if (petId != null) 'petId': petId,
+      },
+    );
+
     return Availability.fromJson(_object(data));
   }
 
