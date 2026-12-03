@@ -2,60 +2,62 @@ import 'package:vetpax_frontend/features/auth/domain/usecases/register_user.dart
 import 'package:vetpax_frontend/features/auth/presentation/widgets/text_field.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
- 
+
 class RegisterPage extends StatefulWidget {
   final RegisterUser registerUser;
- 
+
   const RegisterPage({super.key, required this.registerUser});
- 
+
   @override
   State<RegisterPage> createState() => _RegisterPageState();
 }
- 
+
 class _RegisterPageState extends State<RegisterPage> {
   final TextEditingController _firstNameController = TextEditingController();
   final TextEditingController _lastNameController = TextEditingController();
   final TextEditingController _emailController = TextEditingController();
   final TextEditingController _passwordController = TextEditingController();
-  final TextEditingController _confirmPasswordController = TextEditingController();
+  final TextEditingController _confirmPasswordController =
+      TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
- 
+
   bool _passwordVisible = false;
   bool _confirmPasswordVisible = false;
   bool _termsAccepted = false;
- 
+
   String? _validateRequired(String? value) {
     if (value == null || value.isEmpty) return 'This field is required';
     return null;
   }
- 
+
   String? _validateEmail(String? value) {
     if (value == null || value.isEmpty) return 'Email is required';
-    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) return 'Enter a valid email';
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value))
+      return 'Enter a valid email';
     return null;
   }
- 
+
   String? _validatePassword(String? value) {
     if (value == null || value.isEmpty) return 'Password is required';
     if (value.length < 8) return 'Password must be at least 8 characters';
     return null;
   }
- 
+
   String? _validateConfirmPassword(String? value) {
     if (value != _passwordController.text) return 'Passwords do not match';
     return null;
   }
- 
+
   Future<void> _register() async {
     if (!_formKey.currentState!.validate()) return;
- 
+
     if (!_termsAccepted) {
       ScaffoldMessenger.of(context).showSnackBar(
         const SnackBar(content: Text('You must accept the terms')),
       );
       return;
     }
- 
+
     try {
       await widget.registerUser.call(
         email: _emailController.text.trim(),
@@ -63,17 +65,17 @@ class _RegisterPageState extends State<RegisterPage> {
         firstName: _firstNameController.text.trim(),
         lastName: _lastNameController.text.trim(),
       );
- 
+
       if (!mounted) return;
       Navigator.pushReplacementNamed(context, '/login');
     } catch (e) {
       if (!mounted) return;
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      ScaffoldMessenger.of(
+        context,
+      ).showSnackBar(SnackBar(content: Text('Error: $e')));
     }
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -150,8 +152,9 @@ class _RegisterPageState extends State<RegisterPage> {
                   obscureText: true,
                   showVisibilityToggle: true,
                   isPasswordVisible: _confirmPasswordVisible,
-                  togglePasswordVisibility: () =>
-                      setState(() => _confirmPasswordVisible = !_confirmPasswordVisible),
+                  togglePasswordVisibility: () => setState(
+                    () => _confirmPasswordVisible = !_confirmPasswordVisible,
+                  ),
                   validator: _validateConfirmPassword,
                 ),
                 const SizedBox(height: 16),
@@ -159,7 +162,8 @@ class _RegisterPageState extends State<RegisterPage> {
                   children: [
                     Checkbox(
                       value: _termsAccepted,
-                      onChanged: (v) => setState(() => _termsAccepted = v ?? false),
+                      onChanged: (v) =>
+                          setState(() => _termsAccepted = v ?? false),
                       activeColor: const Color(0xFF2563EB),
                     ),
                     Expanded(
@@ -202,10 +206,7 @@ class _RegisterPageState extends State<RegisterPage> {
                     ),
                     child: const Text(
                       'Create Account',
-                      style: TextStyle(
-                        color: Colors.white,
-                        fontSize: 16,
-                      ),
+                      style: TextStyle(color: Colors.white, fontSize: 16),
                     ),
                   ),
                 ),
@@ -225,7 +226,8 @@ class _RegisterPageState extends State<RegisterPage> {
                           fontWeight: FontWeight.w600,
                         ),
                         recognizer: TapGestureRecognizer()
-                          ..onTap = () => Navigator.pushNamed(context, '/login'),
+                          ..onTap = () =>
+                              Navigator.pushNamed(context, '/login'),
                       ),
                     ],
                   ),
@@ -237,7 +239,7 @@ class _RegisterPageState extends State<RegisterPage> {
       ),
     );
   }
- 
+
   @override
   void dispose() {
     _firstNameController.dispose();

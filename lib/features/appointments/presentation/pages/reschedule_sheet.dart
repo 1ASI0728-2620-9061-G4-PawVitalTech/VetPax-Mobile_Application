@@ -104,10 +104,15 @@ class _RescheduleSheetState extends State<RescheduleSheet> {
               getAvailability: widget.deps.getAvailability,
               clinicId: widget.appointment.clinicId,
               veterinarianId: widget.appointment.veterinarianId,
+              petId: widget.appointment.petId,
               date: _date,
               selected: _slot,
               refreshToken: _refresh,
-              onSelected: (slot) => setState(() => _slot = slot),
+              onSelected: (slot) {
+                if (_saving) return;
+
+                setState(() => _slot = slot);
+              },
             ),
             if (_isSameSchedule)
               const Padding(

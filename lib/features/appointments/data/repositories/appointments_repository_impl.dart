@@ -14,9 +14,14 @@ class AppointmentsRepositoryImpl implements AppointmentsRepository {
     required String clinicId,
     required String veterinarianId,
     required String date,
+    String? petId,
   }) =>
       remote.fetchAvailability(
-          clinicId: clinicId, veterinarianId: veterinarianId, date: date);
+        clinicId: clinicId,
+        veterinarianId: veterinarianId,
+        date: date,
+        petId: petId,
+      );
 
   @override
   Future<Appointment> book({

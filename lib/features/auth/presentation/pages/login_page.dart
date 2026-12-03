@@ -2,55 +2,51 @@ import 'package:vetpax_frontend/features/auth/domain/usecases/login_user.dart';
 import 'package:vetpax_frontend/features/auth/presentation/widgets/text_field.dart';
 import 'package:flutter/gestures.dart';
 import 'package:flutter/material.dart';
- 
+
 class LoginPage extends StatefulWidget {
   final LoginUser loginUser;
- 
+
   const LoginPage({super.key, required this.loginUser});
- 
+
   @override
   State<LoginPage> createState() => _LoginPageState();
 }
- 
+
 class _LoginPageState extends State<LoginPage> {
   final TextEditingController _emailController = TextEditingController();
   final GlobalKey<FormState> _formKey = GlobalKey<FormState>();
- 
+
   bool _isLoading = false;
- 
+
   String? _validateEmail(String? value) {
-    if (value == null || value.isEmpty) return null; // opcional: login_hint de Keycloak
-    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value)) return 'Enter a valid email';
+    if (value == null || value.isEmpty)
+      return null; // opcional: login_hint de Keycloak
+    if (!RegExp(r'^[^@]+@[^@]+\.[^@]+').hasMatch(value))
+      return 'Enter a valid email';
     return null;
   }
- 
+
   Future<void> _login() async {
     // Keycloak autentica con el navegador del sistema (OAuth PKCE).
- 
+
     setState(() => _isLoading = true);
- 
+
     try {
-      await widget.loginUser.call(
-        _emailController.text.trim(),
-        '',
-      );
- 
+      await widget.loginUser.call(_emailController.text.trim(), '');
+
       if (!mounted) return;
- 
+
       Navigator.pushNamedAndRemoveUntil(context, '/main', (route) => false);
     } catch (e) {
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(e.toString()),
-          backgroundColor: Colors.red,
-        ),
+        SnackBar(content: Text(e.toString()), backgroundColor: Colors.red),
       );
     } finally {
       if (mounted) setState(() => _isLoading = false);
     }
   }
- 
+
   @override
   Widget build(BuildContext context) {
     return Scaffold(
@@ -93,9 +89,11 @@ class _LoginPageState extends State<LoginPage> {
                 ),
                 const Padding(
                   padding: EdgeInsets.symmetric(vertical: 10),
-                  child: Text('El acceso se completa de forma segura en Keycloak.',
+                  child: Text(
+                    'El acceso se completa de forma segura en Keycloak.',
                     textAlign: TextAlign.center,
-                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 14)),
+                    style: TextStyle(color: Color(0xFF6B7280), fontSize: 14),
+                  ),
                 ),
                 const SizedBox(height: 24),
                 SizedBox(
@@ -121,10 +119,7 @@ class _LoginPageState extends State<LoginPage> {
                           )
                         : const Text(
                             'Iniciar sesión con Keycloak',
-                            style: TextStyle(
-                              color: Colors.white,
-                              fontSize: 16,
-                            ),
+                            style: TextStyle(color: Colors.white, fontSize: 16),
                           ),
                   ),
                 ),
@@ -144,7 +139,8 @@ class _LoginPageState extends State<LoginPage> {
                           fontWeight: FontWeight.w600,
                         ),
                         recognizer: TapGestureRecognizer()
-                          ..onTap = () => Navigator.pushNamed(context, '/register'),
+                          ..onTap = () =>
+                              Navigator.pushNamed(context, '/register'),
                       ),
                     ],
                   ),
@@ -156,7 +152,7 @@ class _LoginPageState extends State<LoginPage> {
       ),
     );
   }
- 
+
   @override
   void dispose() {
     _emailController.dispose();

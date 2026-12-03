@@ -3,6 +3,8 @@ import 'package:vetpax_frontend/core/di/injector.dart';
 import 'package:vetpax_frontend/features/vetpax/data/vetpax_repository.dart';
 import 'pet_ui.dart';
 import 'pet_history_page.dart';
+import 'dart:async';
+import 'package:vetpax_frontend/core/realtime/realtime_service.dart';
 
 class PetDetailPage extends StatefulWidget {
   final String petId;
@@ -14,15 +16,58 @@ class PetDetailPage extends StatefulWidget {
 
 class _PetDetailPageState extends State<PetDetailPage> {
   late Future<Map<String, dynamic>> _future;
+  StreamSubscription<RealtimeEvent>? _events;
+  StreamSubscription<void>? _connections;
+  Timer? _refreshTimer;
 
   @override
   void initState() {
     super.initState();
+
+    final realtime = injector<RealtimeService>();
+
+    _events = realtime.events.where(
+      (event) =>
+          event.eventType == 'clinical.attention.created',
+    ).listen((_) => _queueRefresh());
+
+    _connections = realtime.connected.listen(
+      (_) => _queueRefresh(),
+    );
+
     _reload();
   }
+  void _queueRefresh() {
+    _refreshTimer?.cancel();
 
-  void _reload() => setState(() { _future = injector<VetPaxRepository>().pet(widget.petId); });
+    _refreshTimer = Timer(
+      const Duration(milliseconds: 250),
+      () {
+        if (mounted) {
+          _reload();
+        }
+      },
+    );
+  }
 
+  @override
+  void dispose() {
+    _refreshTimer?.cancel();
+    _events?.cancel();
+    _connections?.cancel();
+
+    super.dispose();
+  }
+
+  void _reload() {
+    if (!mounted) return;
+
+    setState(() {
+      _future = injector<VetPaxRepository>()
+          .pet(widget.petId);
+    });
+  }
+  
   @override
   Widget build(BuildContext context) {
     return Scaffold(backgroundColor: petCanvas,
